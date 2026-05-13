@@ -14,7 +14,13 @@ class AdminMiddleware
             return redirect()->route('login');
         }
 
-        abort_unless($request->user()->isAdmin(), 403);
+        if (! $request->user()->isAdmin()) {
+            auth()->logout();
+
+            return redirect()
+                ->route('login')
+                ->with('error', 'Vous devez être administrateur.');
+        }
 
         return $next($request);
     }
